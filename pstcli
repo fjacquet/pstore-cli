@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Wrapper: run pstcli inside the Rocky Linux container.
+# Persists saved credentials / trusted certs in ./state (mounted as /root).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Load .env if present, without clobbering variables already set in the
+# environment — `PSTCLI_IMAGE=... ./pstcli` must beat the file.
+if [ -f "$HERE/.env" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      ''|'#'*) continue ;;
+    esac
+    key=${line%%=*}
+    value=${line#*=}
+    case "$key" in
+      *[!A-Za-z0-9_]*|'') continue ;;   # skip anything that is not a bare name
+    esac
+    # Strip one layer of surrounding quotes, if present.
+    case "$value" in
+      \"*\") value=${value#\"}; value=${value%\"} ;;
+      \'*\') value=${value#\'}; value=${value%\'} ;;
+    esac
+    [ -n "${!key:-}" ] || export "$key=$value"
+  done < "$HERE/.env"
+fi
+
+IMAGE="${PSTCLI_IMAGE:-pstcli:4.3.0.0.1661}"
+STATE_DIR="${PSTCLI_STATE:-$HERE/state}"
+
+# Defaults from .env, applied only when the flag is absent from the command line.
+DEFAULTS=()
+
+# True if any of the given flag spellings appears in the script's arguments.
+has_flag() {
+  local arg want
+  for arg in ${ARGS[@]+"${ARGS[@]}"}; do
+    for want in "$@"; do
+      [ "$arg" = "$want" ] && return 0
+    done
+  done
+  return 1
+}
+
+ARGS=("$@")
+if [ -n "${PSTORE_HOST:-}" ] && ! has_flag -d -destination; then
+  DEFAULTS+=(-d "$PSTORE_HOST")
+fi
+if [ -n "${PSTORE_USER:-}" ] && ! has_flag -u -user; then
+  DEFAULTS+=(-u "$PSTORE_USER")
+fi
+if [ -n "${PSTORE_SSL:-}" ] && ! has_flag -ssl -ssl_policy; then
+  DEFAULTS+=(-ssl "$PSTORE_SSL")
+fi
+
+mkdir -p "$STATE_DIR"
+
+TTY_FLAGS=()
+[ -t 0 ] && [ -t 1 ] && TTY_FLAGS=(-it)
+
+exec docker run --rm ${TTY_FLAGS[@]+"${TTY_FLAGS[@]}"} \
+  --platform linux/amd64 \
+  -v "$STATE_DIR:/root" \
+  -v "$PWD:/work" \
+  -w /work \
+  "$IMAGE" ${DEFAULTS[@]+"${DEFAULTS[@]}"} "$@"

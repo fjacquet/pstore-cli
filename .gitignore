@@ -1,0 +1,8 @@
+# Container $HOME: saved pstcli credentials and trusted TLS certs. Secrets.
+state/
+
+# Local config (may hold array host/user). Template is .env.example.
+.env
+
+# macOS
+.DS_Store

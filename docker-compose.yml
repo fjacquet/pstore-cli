@@ -1,0 +1,22 @@
+services:
+  pstcli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        RPM: ${PSTCLI_RPM:-pstcli-4.3.0.0.1661.x86_64.release.rpm}
+    image: ${PSTCLI_IMAGE:-pstcli:4.3.0.0.1661}
+    platform: linux/amd64
+    # pstcli is a one-shot command, not a service. The profile keeps a bare
+    # `docker compose up` from starting it with no arguments (which just prints
+    # usage and exits). `docker compose run` enables the profile automatically;
+    # `build` does not, so use `docker compose --profile cli build`.
+    profiles: ["cli"]
+    stdin_open: true
+    tty: true
+    working_dir: /work
+    volumes:
+      # Saved credentials and trusted certs live in $HOME inside the container.
+      - ./state:/root
+      # Current project dir, for scripts and output files.
+      - .:/work
