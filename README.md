@@ -172,3 +172,16 @@ that line was removed.
 `--platform linux/amd64`.
 
 **Slow startup on Apple Silicon** — expected. The binary is emulated.
+
+## License
+
+The packaging in this repository — Dockerfile, compose file, wrapper script,
+config templates, docs — is MIT licensed. See [LICENSE](LICENSE).
+
+The vendor RPM under `bin/` is Dell PowerStore CLI, proprietary software owned
+by Dell Inc. It is vendored unmodified so the build is reproducible, is not
+covered by the MIT license, and carries no grant of rights from this project.
+See [NOTICE](NOTICE). You can supply your own copy from Dell Support instead:
+drop it in `bin/`, set `PSTCLI_RPM` in `.env`, rebuild.
+
+Not affiliated with or endorsed by Dell Inc.

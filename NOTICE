@@ -1,0 +1,29 @@
+THIRD-PARTY SOFTWARE NOTICE
+===========================
+
+This repository contains software owned by a third party.
+
+  File:    bin/pstcli-4.3.0.0.1661.x86_64.release.rpm
+  Product: Dell PowerStore CLI (pstcli), version 4.3.0.0.1661
+  Owner:   Dell Inc. and/or its subsidiaries
+
+The RPM is included unmodified so that the container image in this repository
+is reproducible. It is proprietary Dell software. It is NOT covered by the MIT
+license in LICENSE, and nothing in this repository grants any right to use,
+copy, or redistribute it. Your use of it is governed exclusively by the license
+terms Dell supplies with the product.
+
+The RPM is signed by Dell (key ID 37196b9c). Because that key is not present in
+the Rocky Linux base image, the Dockerfile installs it with --nogpgcheck. If you
+require provenance guarantees, import Dell's public key and verify the signature
+yourself before building:
+
+    rpm --checksig bin/pstcli-*.x86_64.release.rpm
+
+Obtain the CLI from Dell directly (Dell Support > PowerStore > Drivers &
+Downloads) if you would rather not rely on the copy vendored here. Drop your own
+RPM into bin/, point PSTCLI_RPM at it in .env, and rebuild.
+
+Dell, EMC, PowerStore, and other trademarks are trademarks of Dell Inc. or its
+subsidiaries. This project is not affiliated with, endorsed by, or sponsored by
+Dell Inc.

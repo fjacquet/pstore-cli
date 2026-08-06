@@ -61,7 +61,10 @@ certificate and forgets stored credentials. `state/` therefore holds secrets and
 is excluded by both `.dockerignore` and `.gitignore` — keep it that way.
 
 The vendor RPM in `bin/` is tracked (4.7 MB): it is the sole input to the image,
-so the build is not reproducible without it.
+so the build is not reproducible without it. It is proprietary Dell software in
+a public repo — MIT in `LICENSE` covers the packaging only, and `NOTICE` carves
+`bin/` out. Keep that carve-out intact when editing either file, and update
+`NOTICE` if the RPM version changes.
 
 The `pstcli` wrapper adds one behaviour the other two lack: it passes `-it` only
 when stdin and stdout are both terminals, so it works inside pipes and scripts.
