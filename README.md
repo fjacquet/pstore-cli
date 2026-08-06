@@ -1,5 +1,9 @@
 # pstcli in a container
 
+[![Publish container image](https://github.com/fjacquet/pstore-cli/actions/workflows/publish.yml/badge.svg)](https://github.com/fjacquet/pstore-cli/actions/workflows/publish.yml)
+[![GHCR](https://img.shields.io/badge/ghcr.io-pstore--cli-blue?logo=github)](https://github.com/fjacquet/pstore-cli/pkgs/container/pstore-cli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Dell PowerStore CLI (`pstcli` 4.3.0.0.1661) packaged in a Rocky Linux 9 container,
 so it runs on any host with Docker — including Apple Silicon Macs.
 
